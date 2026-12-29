@@ -1,7 +1,9 @@
 import os
 import bcrypt
-import base64
-import hmac
+
+from collections import deque
+from time import monotonic
+from threading import Lock
 
 from fastapi.responses import JSONResponse
 
@@ -14,14 +16,13 @@ def configure_cloud_demo(app):
     if not os.getenv("RENDER_SERVICE_ID"):
         return
 
-    demo_password = os.getenv("DEMO_ACCESS_PASSWORD", "")
     admin_password = os.getenv("DEMO_ADMIN_PASSWORD", "")
 
-    if len(demo_password) < 16:
-        raise RuntimeError("Strong demo access password required.")
-
     if not 12 <= len(admin_password.encode()) <= 72:
-        raise RuntimeError("Valid demo admin password required.")
+
+        raise RuntimeError(
+            "Valid demo admin password required."
+        )
 
     db = SessionLocal()
 
@@ -49,52 +50,116 @@ def configure_cloud_demo(app):
 
         elif admin.role != "admin":
 
-            raise RuntimeError("Demo admin account conflict.")
+            raise RuntimeError(
+                "Demo admin account conflict."
+            )
 
     finally:
 
         db.close()
 
-    expected = base64.b64encode(
-        f"judge:{demo_password}".encode()
-    )
+    limits = {
+
+        "/auth/register": (20, 86400),
+
+        "/auth/login": (60, 600),
+
+        "/ai/chat": (240, 86400),
+
+        "/documents/scan": (60, 86400),
+
+        "/security/scan": (150, 86400),
+
+        "/payments/create-order": (20, 86400),
+
+        "/payments/verify": (60, 86400)
+
+    }
+
+    requests_history = {
+        path: deque()
+        for path in limits
+    }
+
+    lock = Lock()
+
+    public_origin = os.getenv(
+        "RENDER_EXTERNAL_URL", ""
+    ).rstrip("/")
 
     @app.middleware("http")
-    async def protect_demo(request, call_next):
+    async def protect_public_demo(request, call_next):
 
-        if (
-            request.url.path == "/health"
-            and request.method == "GET"
-        ):
-            return await call_next(request)
+        path = request.url.path.rstrip("/")
 
-        authorization = request.headers.get(
-            "authorization", ""
-        )
+        if request.method == "POST":
 
-        scheme, _, token = authorization.partition(" ")
+            origin = request.headers.get("origin")
 
-        allowed = (
-            scheme.lower() == "basic"
-            and hmac.compare_digest(
-                token.encode(),
-                expected
+            fetch_site = request.headers.get(
+                "sec-fetch-site"
             )
-        )
 
-        if not allowed:
+            if (
+                fetch_site == "cross-site"
+                or (
+                    origin
+                    and public_origin
+                    and origin.rstrip("/") != public_origin
+                )
+            ):
 
-            return JSONResponse(
-                status_code=401,
-                content={"detail": "Demo access required"},
-                headers={
-                    "WWW-Authenticate": 'Basic realm="AIShield Demo"',
-                    "Cache-Control": "no-store"
-                }
-            )
+                return JSONResponse(
+                    status_code=403,
+                    content={
+                        "detail": "Cross-site request blocked."
+                    }
+                )
+
+            if path in limits:
+
+                max_requests, window = limits[path]
+
+                now = monotonic()
+
+                with lock:
+
+                    history = requests_history[path]
+
+                    while history and history[0] <= now - window:
+                        history.popleft()
+
+                    if len(history) >= max_requests:
+
+                        return JSONResponse(
+                            status_code=429,
+                            content={
+                                "detail": "Demo request limit reached."
+                            }
+                        )
+
+                    history.append(now)
 
         response = await call_next(request)
 
         response.headers["Cache-Control"] = "no-store"
+
+        for index, (name, value) in enumerate(
+            response.raw_headers
+        ):
+
+            if name.lower() == b"set-cookie":
+
+                attributes = [
+                    item.strip().lower()
+                    for item in value.split(b";")[1:]
+                ]
+
+                if b"secure" not in attributes:
+
+                    response.raw_headers[index] = (
+                        name,
+                        value + b"; Secure"
+                    )
 
         return response
