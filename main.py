@@ -1,3 +1,4 @@
+from cloud_demo import configure_cloud_demo
 from fastapi import FastAPI
 from fastapi.responses import FileResponse
 from pathlib import Path
@@ -78,3 +79,4 @@ def portal():
     return FileResponse(
         Path(__file__).parent / "templates" / "portal.html"
     )
+configure_cloud_demo(app)
