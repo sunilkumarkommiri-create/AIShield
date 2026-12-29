@@ -1,8 +1,8 @@
- AIShield 360
+ AIShield
 
  Secure Generative AI Workspace for Businesses
 
-AIShield 360 is an AI-powered cybersecurity platform designed to help businesses use generative AI while reducing confidential data exposure and enforcing security policies.
+AIShield is an AI-powered cybersecurity platform designed to help businesses use generative AI while reducing confidential data exposure and enforcing security policies.
 
  Problem Statement
 
@@ -10,7 +10,7 @@ Employees may accidentally share API keys, passwords, customer information, and 
 
  Proposed Solution
 
-AIShield 360 provides a centralized secure AI workspace with sensitive data detection, automatic redaction, prompt security, and administrative monitoring.
+AIShield provides a centralized secure AI workspace with sensitive data detection, automatic redaction, prompt security, and administrative monitoring.
 
  Core Features
 

@@ -8,7 +8,7 @@ from auth import router as auth_router
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
-    title="AIShield 360",
+    title="AIShield",
     description="Secure Generative AI Workspace",
     version="1.0.0"
 )
@@ -19,7 +19,7 @@ app.include_router(auth_router)
 @app.get("/")
 def home():
     return {
-        "project": "AIShield 360",
+        "project": "AIShield",
         "team": "SPIRIT",
         "status": "Running successfully"
     }
