@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIShield | Admin Security Center</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #080f1d;
+    color: #e2e8f0;
+}
+
+.sidebar {
+    position: fixed;
+    width: 240px;
+    height: 100vh;
+    background: #0f172a;
+    padding: 24px;
+    border-right: 1px solid #26364d;
+}
+
+.logo {
+    font-size: 30px;
+    font-weight: bold;
+    color: #38bdf8;
+    margin-bottom: 30px;
+}
+
+.sidebar a {
+    display: block;
+    padding: 14px;
+    color: #cbd5e1;
+    text-decoration: none;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.sidebar a:hover {
+    background: #1e3a5f;
+}
+
+.main {
+    margin-left: 240px;
+    padding: 32px;
+}
+
+.subtitle {
+    color: #94a3b8;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 18px;
+    margin: 25px 0;
+}
+
+.card {
+    background: #111d30;
+    border: 1px solid #26364d;
+    padding: 24px;
+    border-radius: 14px;
+}
+
+.card span {
+    color: #94a3b8;
+}
+
+.card h2 {
+    font-size: 35px;
+    margin-bottom: 0;
+    color: #38bdf8;
+}
+
+.green {
+    color: #4ade80 !important;
+}
+
+.yellow {
+    color: #fbbf24 !important;
+}
+
+.red {
+    color: #f87171 !important;
+}
+
+.panel {
+    background: #111d30;
+    border: 1px solid #26364d;
+    padding: 24px;
+    border-radius: 14px;
+    margin-bottom: 25px;
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    text-align: left;
+    padding: 15px;
+    border-bottom: 1px solid #26364d;
+    font-size: 14px;
+}
+
+th {
+    color: #94a3b8;
+    background: #0b1526;
+}
+
+button {
+    background: #0284c7;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0369a1;
+}
+
+button:disabled {
+    opacity: 0.5;
+}
+
+.bar {
+    background: #26364d;
+    border-radius: 8px;
+    height: 18px;
+    overflow: hidden;
+    margin-bottom: 18px;
+}
+
+.bar-fill {
+    height: 100%;
+    width: 0;
+    transition: width 0.4s;
+}
+
+#redactedBar {
+    background: #eab308;
+}
+
+#blockedBar {
+    background: #ef4444;
+}
+
+#status {
+    color: #94a3b8;
+}
+
+@media(max-width: 700px) {
+
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 16px;
+    }
+
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <div class="logo">AIShield</div>
+
+    <a href="#overview">📊 Security Overview</a>
+
+    <a href="#history">🛡️ Threat History</a>
+
+    <a href="/workspace">💬 Secure Workspace</a>
+
+    <a href="/portal">🏠 Main Dashboard</a>
+
+</div>
+
+
+<div class="main">
+
+    <section id="overview">
+
+        <h1>Admin Security Center</h1>
+
+        <p class="subtitle">
+            Monitor security events and AI usage protection.
+        </p>
+
+        <button id="refreshBtn" onclick="loadDashboard()">
+            Refresh Dashboard
+        </button>
+
+        <p id="status">Loading security statistics...</p>
+
+        <div class="grid">
+
+            <div class="card">
+                <span>Total Users</span>
+                <h2 id="users">--</h2>
+            </div>
+
+            <div class="card">
+                <span>Total Security Events</span>
+                <h2 id="events">--</h2>
+            </div>
+
+            <div class="card">
+                <span>Blocked Events</span>
+                <h2 class="red" id="blocked">--</h2>
+            </div>
+
+            <div class="card">
+                <span>Redaction Events</span>
+                <h2 class="yellow" id="redacted">--</h2>
+            </div>
+
+            <div class="card">
+                <span>High Risk Events</span>
+                <h2 class="red" id="highRisk">--</h2>
+            </div>
+
+            <div class="card">
+                <span>Premium Users</span>
+                <h2 class="green" id="premium">--</h2>
+            </div>
+
+        </div>
+
+        <div class="panel">
+
+            <h2>Security Event Distribution</h2>
+
+            <p id="redactedLabel">Redacted events</p>
+
+            <div class="bar">
+                <div class="bar-fill" id="redactedBar"></div>
+            </div>
+
+            <p id="blockedLabel">Blocked events</p>
+
+            <div class="bar">
+                <div class="bar-fill" id="blockedBar"></div>
+            </div>
+
+            <p class="subtitle">
+                Each bar shows its share of recorded security events.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <section id="history" class="panel">
+
+        <h2>Recent Security Events</h2>
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User ID</th>
+                        <th>Threat Type</th>
+                        <th>Severity</th>
+                        <th>Action</th>
+                        <th>Date and Time</th>
+                    </tr>
+                </thead>
+
+                <tbody id="eventHistory"></tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<script>
+
+function setText(id, value) {
+
+    document.getElementById(id).textContent = value;
+
+}
+
+
+async function getData(url) {
+
+    const response = await fetch(url, {
+
+        credentials: "same-origin",
+
+        cache: "no-store"
+
+    });
+
+    if (response.status === 401) {
+
+        window.location.href = "/";
+
+        throw new Error("Please log in.");
+
+    }
+
+    if (response.status === 403) {
+
+        throw new Error("Administrator access required.");
+
+    }
+
+    if (!response.ok) {
+
+        throw new Error("Unable to load dashboard data.");
+
+    }
+
+    return await response.json();
+
+}
+
+
+async function loadDashboard() {
+
+    const button = document.getElementById("refreshBtn");
+
+    button.disabled = true;
+
+    setText("status", "Loading security statistics...");
+
+    const history = document.getElementById("eventHistory");
+
+    history.replaceChildren();
+
+    const metrics = [
+        "users", "events", "blocked",
+        "redacted", "highRisk", "premium"
+    ];
+
+    metrics.forEach(id => setText(id, "--"));
+
+    document.getElementById("redactedBar").style.width = "0%";
+
+    document.getElementById("blockedBar").style.width = "0%";
+
+    setText("redactedLabel", "Redacted events");
+
+    setText("blockedLabel", "Blocked events");
+
+    try {
+
+        const [stats, events] = await Promise.all([
+
+            getData("/admin/stats"),
+
+            getData("/admin/events")
+
+        ]);
+
+        setText("users", stats.total_users);
+
+        setText("events", stats.total_security_events);
+
+        setText("blocked", stats.blocked_events);
+
+        setText("redacted", stats.redacted_events);
+
+        setText("highRisk", stats.high_risk_events);
+
+        setText("premium", stats.premium_users);
+
+        const total = stats.total_security_events || 1;
+
+        const redactedPercent =
+            Math.round(stats.redacted_events / total * 100);
+
+        const blockedPercent =
+            Math.round(stats.blocked_events / total * 100);
+
+        document.getElementById("redactedBar").style.width =
+            redactedPercent + "%";
+
+        document.getElementById("blockedBar").style.width =
+            blockedPercent + "%";
+
+        setText(
+            "redactedLabel",
+            "Redacted events: " + stats.redacted_events +
+            " (" + redactedPercent + "%)"
+        );
+
+        setText(
+            "blockedLabel",
+            "Blocked events: " + stats.blocked_events +
+            " (" + blockedPercent + "%)"
+        );
+
+        if (events.length === 0) {
+
+            const row = history.insertRow();
+
+            const cell = row.insertCell();
+
+            cell.colSpan = 6;
+
+            cell.textContent = "No security events recorded.";
+
+        }
+
+        events.forEach(event => {
+
+            const row = history.insertRow();
+
+            const values = [
+
+                event.id,
+
+                event.user_id,
+
+                event.event_type,
+
+                event.severity,
+
+                event.action,
+
+                event.created_at || "--"
+
+            ];
+
+            values.forEach((value, index) => {
+
+                const cell = row.insertCell();
+
+                cell.textContent = value ?? "--";
+
+                const label = String(value).toLowerCase();
+
+                if (index === 3 && label === "high") {
+
+                    cell.className = "red";
+
+                }
+
+                if (index === 4) {
+
+                    cell.className =
+                        label === "blocked" ? "red" :
+                        label === "redacted" ? "yellow" :
+                        "green";
+
+                }
+
+            });
+
+        });
+
+        setText(
+            "status",
+            "Last refreshed: " + new Date().toLocaleTimeString()
+        );
+
+    } catch (error) {
+
+        setText("status", error.message);
+
+    } finally {
+
+        button.disabled = false;
+
+    }
+
+}
+
+
+loadDashboard();
+
+</script>
+
+</body>
+</html>

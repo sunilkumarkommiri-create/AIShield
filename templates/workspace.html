@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIShield | Secure Workspace</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #080f1d;
+    color: #e2e8f0;
+}
+
+.sidebar {
+    width: 240px;
+    height: 100vh;
+    position: fixed;
+    background: #0f172a;
+    border-right: 1px solid #253449;
+    padding: 24px;
+}
+
+.logo {
+    font-size: 30px;
+    font-weight: bold;
+    color: #38bdf8;
+    margin-bottom: 35px;
+}
+
+.sidebar a {
+    display: block;
+    text-decoration: none;
+    color: #cbd5e1;
+    padding: 14px;
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+.sidebar a:hover {
+    background: #1e3a5f;
+    color: white;
+}
+
+.main {
+    margin-left: 240px;
+    padding: 35px;
+}
+
+.subtitle {
+    color: #94a3b8;
+    line-height: 1.6;
+}
+
+.panel {
+    background: #111d30;
+    border: 1px solid #26364d;
+    padding: 24px;
+    border-radius: 14px;
+    margin-bottom: 20px;
+}
+
+textarea {
+    width: 100%;
+    height: 150px;
+    background: #080f1d;
+    color: white;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    padding: 16px;
+    font: inherit;
+    resize: vertical;
+}
+
+button {
+    background: #0284c7;
+    color: white;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    margin-top: 12px;
+    margin-right: 8px;
+}
+
+button:hover {
+    background: #0369a1;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.metric {
+    background: #111d30;
+    border: 1px solid #26364d;
+    border-radius: 12px;
+    padding: 22px;
+}
+
+.metric span {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+.metric h2 {
+    color: #38bdf8;
+    margin-bottom: 0;
+}
+
+pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: inherit;
+    line-height: 1.7;
+    background: #080f1d;
+    padding: 16px;
+    border-radius: 8px;
+}
+
+.green {
+    color: #4ade80 !important;
+}
+
+.yellow {
+    color: #fbbf24 !important;
+}
+
+.red {
+    color: #f87171 !important;
+}
+
+.upload-box {
+    border: 2px dashed #334155;
+    border-radius: 12px;
+    padding: 30px;
+    text-align: center;
+    background: #0b1526;
+}
+
+input[type="file"] {
+    max-width: 100%;
+    color: #cbd5e1;
+    padding: 15px;
+}
+
+.status {
+    color: #fbbf24;
+    line-height: 1.6;
+}
+
+section {
+    scroll-margin-top: 20px;
+    margin-bottom: 40px;
+}
+
+.security-banner {
+    background: #10291f;
+    border: 1px solid #166534;
+    color: #4ade80;
+    padding: 14px;
+    border-radius: 10px;
+    margin-bottom: 24px;
+}
+
+@media (max-width: 700px) {
+
+    .sidebar {
+        position: relative;
+        width: 100%;
+        height: auto;
+    }
+
+    .main {
+        margin-left: 0;
+        padding: 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+    <div class="logo">AIShield</div>
+
+    <a href="#chat">💬 Secure AI Chat</a>
+
+    <a href="#documents">📄 Document Scanner</a>
+
+    <a href="/portal">🏠 Main Dashboard</a>
+
+</div>
+
+<div class="main">
+
+    <div class="security-banner">
+        🛡️ Security Gateway Enabled — LeakShield + PromptGuard
+    </div>
+
+    <!-- SECURE AI CHAT -->
+
+    <section id="chat">
+
+        <h1>Secure AI Workspace</h1>
+
+        <p class="subtitle">
+            Use generative AI while detecting and redacting
+            supported sensitive information.
+        </p>
+
+        <div class="panel">
+
+            <h3>Enter your prompt</h3>
+
+            <textarea
+                id="prompt"
+                maxlength="20000"
+                placeholder="Enter your question for Gemini AI..."
+            ></textarea>
+
+            <button id="scanBtn" onclick="scanPrompt()">
+                Scan Prompt
+            </button>
+
+            <button
+                id="sendBtn"
+                onclick="sendPrompt()"
+                disabled
+            >
+                Send to Gemini
+            </button>
+
+            <p id="message" class="status"></p>
+
+        </div>
+
+        <div class="grid">
+
+            <div class="metric">
+                <span>Risk Score (heuristic)</span>
+                <h2 id="riskScore">--</h2>
+            </div>
+
+            <div class="metric">
+                <span>Sensitive Data Matches</span>
+                <h2 id="threatCount">--</h2>
+            </div>
+
+            <div class="metric">
+                <span>Security Action</span>
+                <h2 id="action">--</h2>
+            </div>
+
+        </div>
+
+        <div class="panel">
+
+            <h3>Detected Threats</h3>
+
+            <pre id="threats">Awaiting scan...</pre>
+
+        </div>
+
+        <div class="panel">
+
+            <h3>Sanitized Prompt</h3>
+
+            <pre id="sanitized">Awaiting scan...</pre>
+
+        </div>
+
+        <div class="panel">
+
+            <h3>✨ Gemini AI Response</h3>
+
+            <pre id="response">No response yet.</pre>
+
+        </div>
+
+    </section>
+
+
+    <!-- PDF DOCUMENT SCANNER -->
+
+    <section id="documents">
+
+        <h1>Document Security Scanner</h1>
+
+        <p class="subtitle">
+            Scan PDF documents for confidential information
+            and potential prompt injection.
+        </p>
+
+        <div class="panel">
+
+            <div class="upload-box">
+
+                <h2>📄 Upload PDF Document</h2>
+
+                <p class="subtitle">
+                    Maximum 5 MB and 30 pages
+                </p>
+
+                <input
+                    type="file"
+                    id="pdfFile"
+                    accept=".pdf,application/pdf"
+                >
+
+                <br>
+
+                <button id="pdfScanBtn" onclick="scanPDF()">
+                    Scan Document
+                </button>
+
+                <p id="pdfStatus" class="status"></p>
+
+            </div>
+
+        </div>
+
+        <div class="grid">
+
+            <div class="metric">
+                <span>Pages Scanned</span>
+                <h2 id="pdfPages">--</h2>
+            </div>
+
+            <div class="metric">
+                <span>Sensitive Data Matches</span>
+                <h2 id="pdfThreats">--</h2>
+            </div>
+
+            <div class="metric">
+                <span>Security Action</span>
+                <h2 id="pdfAction">--</h2>
+            </div>
+
+        </div>
+
+        <div class="panel">
+
+            <h3>Detected Threat Categories</h3>
+
+            <pre id="pdfDetails">Awaiting document...</pre>
+
+        </div>
+
+        <div class="panel">
+
+            <h3>Sanitized Document Preview</h3>
+
+            <pre id="pdfResult">No document scanned.</pre>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<script>
+
+// COMMON HELPER FUNCTIONS
+
+function element(id) {
+    return document.getElementById(id);
+}
+
+
+function setText(id, value) {
+
+    element(id).textContent = value;
+
+}
+
+
+function setAction(id, action) {
+
+    const target = element(id);
+
+    target.textContent = action;
+
+    target.className =
+        action === "Blocked" ? "red" :
+        action === "Redacted" ? "yellow" :
+        "green";
+
+}
+
+
+async function handleResponse(response) {
+
+    if (response.status === 401) {
+
+        window.location.href = "/";
+
+        throw new Error("Please log in again.");
+
+    }
+
+    const data = await response.json();
+
+    if (!response.ok) {
+
+        throw new Error(
+            typeof data.detail === "string"
+            ? data.detail
+            : "Request failed."
+        );
+
+    }
+
+    return data;
+
+}
+
+
+// SECURE AI CHAT FUNCTIONS
+
+let reviewedPrompt = null;
+let chatBusy = false;
+
+
+element("prompt").addEventListener("input", function () {
+
+    reviewedPrompt = null;
+
+    element("sendBtn").disabled = true;
+
+    setText("message", "Prompt changed. Please scan again.");
+
+    setText("riskScore", "--");
+    setText("threatCount", "--");
+    setText("action", "--");
+
+    element("action").className = "";
+
+    setText("threats", "Awaiting scan...");
+    setText("sanitized", "Awaiting scan...");
+    setText("response", "No response yet.");
+
+});
+
+
+async function requestAI(text, confirmSend) {
+
+    const response = await fetch("/ai/chat", {
+
+        method: "POST",
+
+        credentials: "same-origin",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+            text: text,
+            confirm_send: confirmSend
+        })
+
+    });
+
+    return await handleResponse(response);
+
+}
+
+
+function displayChatSecurity(data) {
+
+    const security = data.security;
+
+    const leak = security.leakshield;
+
+    const guard = security.promptguard;
+
+    setText("riskScore", leak.risk_score ?? "--");
+
+    setText("threatCount", leak.total_detected ?? 0);
+
+    setAction("action", security.final_action);
+
+    setText(
+        "threats",
+        JSON.stringify({
+            sensitive_data: leak.threats_detected,
+            prompt_injection: guard.detected_indicators
+        }, null, 2)
+    );
+
+    setText(
+        "sanitized",
+        security.final_action === "Blocked"
+        ? "Request blocked."
+        : data.sanitized_prompt ?? leak.sanitized_text
+    );
+
+}
+
+
+async function scanPrompt() {
+
+    if (chatBusy) return;
+
+    const text = element("prompt").value.trim();
+
+    if (!text) {
+
+        setText("message", "Please enter a prompt.");
+
+        return;
+
+    }
+
+    chatBusy = true;
+
+    reviewedPrompt = null;
+
+    element("sendBtn").disabled = true;
+
+    element("scanBtn").disabled = true;
+
+    element("prompt").disabled = true;
+
+    setText("message", "Scanning security threats...");
+
+    setText("response", "No response yet.");
+
+    try {
+
+        const data = await requestAI(text, false);
+
+        displayChatSecurity(data);
+
+        if (data.status === "Blocked") {
+
+            setText(
+                "message",
+                "Threat blocked. Nothing sent to Gemini."
+            );
+
+        } else if (data.status === "Review required") {
+
+            reviewedPrompt = text;
+
+            element("sendBtn").disabled = false;
+
+            setText(
+                "message",
+                "Review the sanitized prompt before sending."
+            );
+
+        }
+
+    } catch (error) {
+
+        setText("message", error.message);
+
+    } finally {
+
+        chatBusy = false;
+
+        element("scanBtn").disabled = false;
+
+        element("prompt").disabled = false;
+
+    }
+
+}
+
+
+async function sendPrompt() {
+
+    if (chatBusy || reviewedPrompt === null) return;
+
+    if (element("prompt").value.trim() !== reviewedPrompt) {
+
+        reviewedPrompt = null;
+
+        element("sendBtn").disabled = true;
+
+        return;
+
+    }
+
+    chatBusy = true;
+
+    element("sendBtn").disabled = true;
+
+    element("scanBtn").disabled = true;
+
+    element("prompt").disabled = true;
+
+    setText("message", "Generating Gemini AI response...");
+
+    try {
+
+        const data = await requestAI(reviewedPrompt, true);
+
+        displayChatSecurity(data);
+
+        if (data.status === "Success") {
+
+            setText("response", data.ai_response);
+
+            setText(
+                "message",
+                "AI response generated through security gateway."
+            );
+
+        } else if (data.status === "Blocked") {
+
+            setText("response", "Request blocked.");
+
+            setText("message", "Potential threat detected.");
+
+        }
+
+    } catch (error) {
+
+        setText("message", error.message);
+
+    } finally {
+
+        chatBusy = false;
+
+        reviewedPrompt = null;
+
+        element("scanBtn").disabled = false;
+
+        element("prompt").disabled = false;
+
+    }
+
+}
+
+
+// PDF DOCUMENT SCANNER FUNCTIONS
+
+function clearPDFResults() {
+
+    setText("pdfPages", "--");
+    setText("pdfThreats", "--");
+    setText("pdfAction", "--");
+    setText("pdfDetails", "Awaiting document...");
+    setText("pdfResult", "No document scanned.");
+
+    element("pdfAction").className = "";
+
+}
+
+
+element("pdfFile").addEventListener("change", function () {
+
+    clearPDFResults();
+
+    setText("pdfStatus", "Click Scan Document to begin.");
+
+});
+
+
+async function scanPDF() {
+
+    const file = element("pdfFile").files[0];
+
+    if (!file) {
+
+        setText("pdfStatus", "Please select a PDF file.");
+
+        return;
+
+    }
+
+    if (!file.name.toLowerCase().endsWith(".pdf")) {
+
+        setText("pdfStatus", "Only PDF files are supported.");
+
+        return;
+
+    }
+
+    if (file.size > 5 * 1024 * 1024) {
+
+        setText("pdfStatus", "Maximum file size is 5 MB.");
+
+        return;
+
+    }
+
+    element("pdfScanBtn").disabled = true;
+
+    element("pdfFile").disabled = true;
+
+    clearPDFResults();
+
+    setText("pdfStatus", "Scanning PDF document...");
+
+    const formData = new FormData();
+
+    formData.append("file", file);
+
+    try {
+
+        const response = await fetch("/documents/scan", {
+
+            method: "POST",
+
+            credentials: "same-origin",
+
+            body: formData
+
+        });
+
+        const data = await handleResponse(response);
+
+        const security = data.security;
+
+        const leak = security.leakshield;
+
+        const guard = security.promptguard;
+
+        setText("pdfPages", data.pages_scanned);
+
+        setText("pdfThreats", leak.total_detected ?? 0);
+
+        setAction("pdfAction", security.final_action);
+
+        setText(
+            "pdfDetails",
+            JSON.stringify({
+                sensitive_data: leak.threats_detected,
+                prompt_injection: guard.detected_indicators
+            }, null, 2)
+        );
+
+        setText(
+            "pdfResult",
+            security.final_action === "Blocked"
+            ? "Document blocked due to suspicious instructions."
+            : leak.sanitized_text
+        );
+
+        setText(
+            "pdfStatus",
+            "Scan completed. No document content sent to Gemini."
+        );
+
+    } catch (error) {
+
+        setText("pdfStatus", error.message);
+
+    } finally {
+
+        element("pdfScanBtn").disabled = false;
+
+        element("pdfFile").disabled = false;
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>

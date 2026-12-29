@@ -1,69 +1,128 @@
  AIShield
 
- Secure Generative AI Workspace for Businesses
+Secure Generative AI Workspace for Businesses
 
-AIShield is an AI-powered cybersecurity platform designed to help businesses use generative AI while reducing confidential data exposure and enforcing security policies.
+AIShield is a cybersecurity platform designed to help businesses
+reduce sensitive data exposure and detect suspicious instructions
+when using generative AI.
 
- Problem Statement
+ Key Features
 
-Employees may accidentally share API keys, passwords, customer information, and confidential company documents with external AI platforms. AI applications may also face malicious instructions and unauthorized data requests.
+- User registration and authentication
+- Role-based access control
+- Sensitive data detection using regular expressions
+- Automatic sensitive data redaction
+- Rule-based prompt injection detection
+- Secure Gemini AI integration
+- PDF document security scanning
+- Administrator security analytics dashboard
+- Database-driven security event history
+- Razorpay test payment integration
+- Free and Premium subscription plans
+- Daily usage limits
+- Subscription expiry enforcement
 
- Proposed Solution
+ Architecture
 
-AIShield provides a centralized secure AI workspace with sensitive data detection, automatic redaction, prompt security, and administrative monitoring.
-
- Core Features
-
-- Secure user registration and login
-- LeakShield: Sensitive data detection and redaction
-- PromptGuard: Suspicious prompt and policy violation detection
-- Gemini-powered secure AI chatbot
-- Confidential document scanning
-- Security incident monitoring
-- Admin analytics dashboard
-- Subscription plans and Razorpay payment integration
+Employee Prompt
+    -> LeakShield
+    -> PromptGuard
+    -> Security Gateway
+    -> Gemini AI
+    -> Response Security Scan
+    -> User
 
  Technology Stack
 
-- Frontend: HTML, CSS, JavaScript
-- Backend: Python, FastAPI
-- Database: SQLite, SQLAlchemy
-- Generative AI: Google Gemini
-- Security: Regex, Bcrypt, session authentication
-- Payment Gateway: Razorpay
+Frontend: HTML, CSS, JavaScript
+
+Backend: Python, FastAPI
+
+Database: SQLite, SQLAlchemy
+
+AI Model: Gemini 3.5 Flash-Lite
+
+Document Processing: PyPDF
+
+Authentication: bcrypt and session-based authentication
+
+Authorization: Role-Based Access Control
+
+Payment Gateway: Razorpay
+
+Payment Verification: HMAC-SHA256
 
  Revenue Model
 
-| Plan | Price |
-|---|---|
-| Free | INR 0 |
-| Pro | INR 199/month |
-| Business | INR 399/employee/month |
-| Enterprise | Custom pricing |
+Free Plan:
+- 5 AI requests per day
+- 3 PDF scans per day
 
-Proposed pricing is illustrative.
+Premium Plan: INR 499 for 30 days
+- 100 AI requests per day
+- 30 PDF scans per day
 
  Installation
 
 1. Clone the repository.
-2. Create and activate a Python virtual environment.
-3. Install dependencies using pip install -r requirements.txt.
-4. Run python -m uvicorn main:app --reload --port 8001.
-5. Open http://127.0.0.1:8001/docs.
 
- Development Status
+2. Create a Python virtual environment.
 
-- [x] Project setup
-- [x] Database integration
-- [x] Authentication endpoints implemented
-- [ ] Authentication testing
-- [ ] Frontend development
-- [ ] LeakShield engine
-- [ ] PromptGuard engine
-- [ ] Gemini integration
-- [ ] Document scanner
-- [ ] Admin dashboard
-- [ ] Razorpay integration
+```bash
+python -m venv .venv
+```
+
+3. Activate the environment on Windows.
+
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+4. Install dependencies.
+
+```bash
+pip install -r requirements.txt
+```
+
+5. Create a .env file containing:
+
+```env
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-3.5-flash-lite
+RAZORPAY_KEY_ID=your_test_key_id
+RAZORPAY_KEY_SECRET=your_test_key_secret
+```
+
+6. Run the application.
+
+```bash
+python -m uvicorn main:app --port 8001
+```
+
+ Application Pages
+
+- Login: http://127.0.0.1:8001/
+- Unified Dashboard: http://127.0.0.1:8001/portal
+- Secure Workspace: http://127.0.0.1:8001/workspace
+- Admin Dashboard: http://127.0.0.1:8001/admin/dashboard
+- Pricing: http://127.0.0.1:8001/pricing
+- API Documentation: http://127.0.0.1:8001/docs
+
+ Project Limitations
+
+AIShield is a hackathon MVP.
+
+Security detection is based on supported rules and patterns
+and does not guarantee complete prevention of data leakage
+or prompt injection.
+
+PDF scanning supports text-based documents and produces
+a sanitized text preview.
+
+Razorpay payments operate in Test Mode.
+
+The current prototype is designed for a single-business
+environment.
 
  Team SPIRIT
 
@@ -72,8 +131,6 @@ Proposed pricing is illustrative.
 
 Institution: Kalasalingam University
 
-Event: NEXITH '26 Hackathon, Kuppam Engineering College
+Event: NEXITH '26 Hackathon
 
- Project Scope
-
-This is a hackathon MVP under active development. Protection is limited to supported interactions within the AIShield workspace and does not guarantee complete prevention of data leakage or prompt injection.
+Venue: Kuppam Engineering College

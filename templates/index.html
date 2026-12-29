@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AIShield | Secure AI Workspace</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: #080f1c;
+            color: #f1f5f9;
+        }
+
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 6%;
+            border-bottom: 1px solid #243247;
+        }
+
+        .logo {
+            font-size: 26px;
+            font-weight: 800;
+            color: #38d9c5;
+        }
+
+        .hero {
+            max-width: 650px;
+            margin: 55px auto 35px;
+            padding: 0 20px;
+            text-align: center;
+        }
+
+        .hero h1 {
+            font-size: clamp(32px, 5vw, 50px);
+            margin-bottom: 15px;
+        }
+
+        p {
+            color: #94a3b8;
+            line-height: 1.7;
+        }
+
+        .card {
+            background: #101b2d;
+            border: 1px solid #243247;
+            border-radius: 16px;
+            padding: 30px;
+            width: 92%;
+            max-width: 450px;
+            margin: 25px auto;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 7px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            background: #0a1323;
+            border: 1px solid #34455e;
+            border-radius: 8px;
+            color: white;
+            font-size: 15px;
+        }
+
+        input:focus {
+            outline: 2px solid #38d9c5;
+        }
+
+        button {
+            padding: 13px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .primary {
+            width: 100%;
+            background: #38d9c5;
+            color: #07151c;
+            margin-top: 20px;
+        }
+
+        .secondary {
+            background: transparent;
+            color: #38d9c5;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+        }
+
+        .tabs button {
+            flex: 1;
+        }
+
+        .active {
+            background: #20364a;
+        }
+
+        #message {
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .dashboard {
+            max-width: 1000px;
+            margin: 45px auto;
+            padding: 20px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns:
+                repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+            margin-top: 30px;
+        }
+
+        .panel {
+            padding: 24px;
+            background: #101b2d;
+            border: 1px solid #243247;
+            border-radius: 12px;
+        }
+
+        .panel h3 {
+            color: #38d9c5;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">AIShield</div>
+    <button id="logoutButton"
+            class="secondary"
+            onclick="logout()"
+            hidden>
+        Logout
+    </button>
+</header>
+
+<section id="authSection">
+
+    <div class="hero">
+        <h1>Secure Generative AI for Businesses</h1>
+        <p>
+            Protect sensitive information and use
+            artificial intelligence within a controlled workspace.
+        </p>
+    </div>
+
+    <div class="card">
+
+        <div class="tabs">
+            <button id="loginTab"
+                    class="secondary active"
+                    onclick="switchMode('login')">
+                Login
+            </button>
+
+            <button id="registerTab"
+                    class="secondary"
+                    onclick="switchMode('register')">
+                Register
+            </button>
+        </div>
+
+        <h2 id="formTitle">Welcome back</h2>
+
+        <form id="authForm">
+
+            <div id="nameField" hidden>
+                <label for="name">Full name</label>
+                <input id="name" autocomplete="name">
+            </div>
+
+            <label for="email">Email address</label>
+            <input type="email"
+                   id="email"
+                   autocomplete="email"
+                   required>
+
+            <label for="password">Password</label>
+            <input type="password"
+                   id="password"
+                   autocomplete="current-password"
+                   required>
+
+            <button type="submit"
+                    id="submitButton"
+                    class="primary">
+                Sign In
+            </button>
+
+        </form>
+
+        <div id="message" role="status"></div>
+
+    </div>
+
+</section>
+
+<section id="dashboard" class="dashboard" hidden>
+<a id="portalLink" href="/portal"
+style="display:block;background:#0284c7;color:white;padding:14px;border-radius:8px;text-decoration:none;text-align:center;margin:15px 0;">
+Open AIShield Dashboard
+</a>
+
+
+    <h1>Welcome, <span id="userName"></span></h1>
+
+    <p>Your AIShield security workspace.</p>
+
+    <div class="grid">
+
+        <div class="panel">
+            <h3>Account</h3>
+            <p id="userEmail"></p>
+        </div>
+
+        <div class="panel">
+            <h3>Account Role</h3>
+            <p id="userRole"></p>
+        </div>
+
+        <div class="panel">
+            <h3>Current Plan</h3>
+            <p id="userPlan"></p>
+        </div>
+
+        <div class="panel">
+            <h3>LeakShield</h3>
+            <p>Sensitive data protection — coming next.</p>
+        </div>
+
+        <div class="panel">
+            <h3>PromptGuard</h3>
+            <p>AI security checks — coming next.</p>
+        </div>
+
+        <div class="panel">
+            <h3>Secure AI Chat</h3>
+            <p>Gemini integration — coming next.</p>
+        </div>
+
+    </div>
+
+</section>
+
+<footer>
+    AIShield | Team SPIRIT | NEXITH '26
+</footer>
+
+<script>
+
+let mode = "login";
+
+function showMessage(text, success = false) {
+    const message = document.getElementById("message");
+
+    message.textContent = text;
+    message.style.color = success ? "#38d9c5" : "#fb7185";
+}
+
+function switchMode(newMode) {
+    mode = newMode;
+
+    const registering = mode === "register";
+
+    document.getElementById("nameField").hidden = !registering;
+    document.getElementById("name").required = registering;
+
+    document.getElementById("password").autocomplete =
+        registering ? "new-password" : "current-password";
+
+    document.getElementById("formTitle").textContent =
+        registering ? "Create your account" : "Welcome back";
+
+    document.getElementById("submitButton").textContent =
+        registering ? "Create Account" : "Sign In";
+
+    document.getElementById("loginTab")
+        .classList.toggle("active", !registering);
+
+    document.getElementById("registerTab")
+        .classList.toggle("active", registering);
+
+    showMessage("");
+}
+
+document.getElementById("authForm")
+    .addEventListener("submit", async function (event) {
+
+    event.preventDefault();
+
+    const button = document.getElementById("submitButton");
+
+    const payload = {
+        email: document.getElementById("email").value,
+        password: document.getElementById("password").value
+    };
+
+    if (mode === "register") {
+        payload.name = document.getElementById("name").value;
+    }
+
+    button.disabled = true;
+
+    try {
+
+        const response = await fetch("/auth/" + mode, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "same-origin",
+            body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            showMessage(
+                typeof data.detail === "string"
+                    ? data.detail
+                    : "Please check your details."
+            );
+            return;
+        }
+
+        document.getElementById("password").value = "";
+
+        if (mode === "register") {
+
+            switchMode("login");
+            showMessage(
+                "Registration successful. Please log in.",
+                true
+            );
+
+        } else {
+
+            await loadProfile();
+
+        }
+
+    } catch (error) {
+
+        showMessage("Unable to connect to the server.");
+
+    } finally {
+
+        button.disabled = false;
+
+    }
+});
+
+async function loadProfile() {
+
+    try {
+
+        const response = await fetch("/auth/me", {
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+            return;
+        }
+
+        const user = await response.json();
+
+        document.getElementById("userName").textContent =
+            user.name;
+
+        document.getElementById("userEmail").textContent =
+            user.email;
+
+        document.getElementById("userRole").textContent =
+            user.role;
+
+        document.getElementById("userPlan").textContent =
+            user.plan;
+
+        document.getElementById("authSection").hidden = true;
+        document.getElementById("dashboard").hidden = false;
+        document.getElementById("logoutButton").hidden = false;
+
+    } catch (error) {
+
+        console.error("Profile unavailable");
+
+    }
+}
+
+async function logout() {
+
+    try {
+
+        const response = await fetch("/auth/logout", {
+            method: "POST",
+            credentials: "same-origin"
+        });
+
+        if (!response.ok) {
+            alert("Logout failed. Please try again.");
+            return;
+        }
+
+        window.location.reload();
+
+    } catch (error) {
+
+        alert("Unable to connect to the server.");
+
+    }
+}
+
+loadProfile();
+
+</script>
+
+</body>
+</html>

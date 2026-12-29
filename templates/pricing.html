@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIShield | Pricing</title>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: #080f1d;
+    color: #e2e8f0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    margin: 0;
+}
+
+header {
+    background: #0f172a;
+    border-bottom: 1px solid #26364d;
+    padding: 22px 6%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h2 {
+    color: #38bdf8;
+    margin: 0;
+}
+
+header a {
+    color: #cbd5e1;
+    text-decoration: none;
+}
+
+.hero {
+    text-align: center;
+    padding: 45px 20px 25px;
+}
+
+.hero h1 {
+    font-size: 40px;
+    margin-bottom: 15px;
+}
+
+.subtitle {
+    color: #94a3b8;
+    line-height: 1.7;
+}
+
+.pricing {
+    max-width: 850px;
+    margin: 25px auto;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 25px;
+}
+
+.card {
+    background: #111d30;
+    border: 1px solid #334155;
+    padding: 30px;
+    border-radius: 18px;
+}
+
+.premium {
+    border: 2px solid #38bdf8;
+}
+
+.price {
+    font-size: 45px;
+    font-weight: bold;
+    margin: 20px 0;
+}
+
+.price span {
+    font-size: 16px;
+    color: #94a3b8;
+}
+
+ul {
+    padding-left: 20px;
+    line-height: 2.4;
+}
+
+button, .button-link {
+    display: block;
+    width: 100%;
+    background: #0284c7;
+    color: white;
+    text-decoration: none;
+    text-align: center;
+    padding: 15px;
+    border: none;
+    border-radius: 10px;
+    font-size: 17px;
+    cursor: pointer;
+    margin-top: 18px;
+}
+
+button:hover, .button-link:hover {
+    background: #0369a1;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+#paymentStatus {
+    max-width: 800px;
+    margin: 20px auto;
+    padding: 20px;
+    text-align: center;
+    color: #fbbf24;
+    overflow-wrap: anywhere;
+}
+
+.test-banner {
+    max-width: 800px;
+    margin: 20px auto;
+    padding: 15px;
+    border-radius: 10px;
+    background: #10291f;
+    color: #4ade80;
+    text-align: center;
+}
+
+footer {
+    text-align: center;
+    color: #64748b;
+    padding: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+
+    <h2>AIShield</h2>
+
+    <a href="/portal">Back to Dashboard</a>
+
+</header>
+
+
+<div class="hero">
+
+    <h1>AIShield Plans</h1>
+
+    <p class="subtitle">
+        Secure AI usage for individuals and businesses.
+    </p>
+
+</div>
+
+<div class="test-banner">
+    Razorpay Test Mode — No real money will be deducted.
+</div>
+
+
+<div class="pricing">
+
+    <div class="card">
+
+        <h2>Free Plan</h2>
+
+        <div class="price">
+            ₹0 <span>/ month</span>
+        </div>
+
+        <p class="subtitle">
+            Basic security protection.
+        </p>
+
+        <ul>
+            <li>Sensitive data detection</li>
+            <li>Automatic data redaction</li>
+            <li>Prompt injection detection</li>
+            <li>Secure AI Chat</li>
+            <li>PDF document scanning</li>
+        </ul>
+
+        <a class="button-link" href="/workspace">
+            Continue Free
+        </a>
+
+    </div>
+
+
+    <div class="card premium">
+
+        <h2>Premium Plan</h2>
+
+        <div class="price">
+            ₹499 <span>/ 30 days</span>
+        </div>
+
+        <p class="subtitle">
+            Proposed business security plan.
+        </p>
+
+        <ul>
+            <li>All free features</li>
+            <li>Higher AI usage limits — planned</li>
+            <li>Higher PDF scan limits — planned</li>
+            <li>Advanced security reports — planned</li>
+            <li>30-day premium account activation</li>
+        </ul>
+
+        <button id="payBtn" onclick="purchasePremium()">
+            Upgrade to Premium
+        </button>
+
+        <p class="subtitle">
+            One-time payment. No automatic renewal.
+        </p>
+
+    </div>
+
+</div>
+
+<div id="paymentStatus" role="status"></div>
+
+<footer>
+    AIShield | Team SPIRIT
+</footer>
+
+
+<script>
+
+let paymentInProgress = false;
+
+
+function showStatus(message, color = "#fbbf24") {
+
+    const status = document.getElementById("paymentStatus");
+
+    status.textContent = message;
+
+    status.style.color = color;
+
+}
+
+
+async function verifyPayment(payment) {
+
+    showStatus("Verifying payment securely...");
+
+    try {
+
+        const response = await fetch("/payments/verify", {
+
+            method: "POST",
+
+            credentials: "same-origin",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                razorpay_order_id: payment.razorpay_order_id,
+                razorpay_payment_id: payment.razorpay_payment_id,
+                razorpay_signature: payment.razorpay_signature
+            })
+
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+
+            throw new Error(
+                typeof data.detail === "string"
+                ? data.detail
+                : "Payment verification failed."
+            );
+
+        }
+
+        if (data.status === "success") {
+
+            showStatus(
+                "Payment successful! Premium plan activated for 30 days.",
+                "#4ade80"
+            );
+
+            document.getElementById("payBtn").textContent =
+                "Premium Activated";
+
+        } else if (data.status === "already_verified") {
+
+            showStatus(
+                "This payment has already been processed.",
+                "#4ade80"
+            );
+
+        } else {
+
+            throw new Error("Unexpected verification response.");
+
+        }
+
+    } catch (error) {
+
+        showStatus(
+            error.message +
+            " Check your Razorpay test payment status before paying again.",
+            "#f87171"
+        );
+
+    }
+
+}
+
+
+async function purchasePremium() {
+
+    if (paymentInProgress) return;
+
+    const button = document.getElementById("payBtn");
+
+    paymentInProgress = true;
+
+    button.disabled = true;
+
+    showStatus("Creating Razorpay test order...");
+
+    let paymentReceived = false;
+
+    try {
+
+        if (typeof Razorpay === "undefined") {
+
+            throw new Error("Razorpay Checkout failed to load.");
+
+        }
+
+        const response = await fetch("/payments/create-order", {
+
+            method: "POST",
+
+            credentials: "same-origin"
+
+        });
+
+        const order = await response.json();
+
+        if (response.status === 401) {
+
+            window.location.href = "/";
+
+            return;
+
+        }
+
+        if (!response.ok) {
+
+            throw new Error(
+                typeof order.detail === "string"
+                ? order.detail
+                : "Order creation failed."
+            );
+
+        }
+
+        if (
+            order.mode !== "test" ||
+            !order.key_id.startsWith("rzp_test_") ||
+            order.amount !== 49900 ||
+            order.currency !== "INR"
+        ) {
+
+            throw new Error("Invalid test order configuration.");
+
+        }
+
+        const options = {
+
+            key: order.key_id,
+
+            amount: order.amount,
+
+            currency: order.currency,
+
+            name: "AIShield",
+
+            description: "Premium Plan - 30 Days",
+
+            order_id: order.order_id,
+
+            handler: function(payment) {
+
+                paymentReceived = true;
+
+                verifyPayment(payment);
+
+            },
+
+            theme: {
+                color: "#0284c7"
+            },
+
+            modal: {
+
+                ondismiss: function() {
+
+                    if (!paymentReceived) {
+
+                        paymentInProgress = false;
+
+                        button.disabled = false;
+
+                        showStatus("Checkout closed.");
+
+                    }
+
+                }
+
+            }
+
+        };
+
+        const razorpayCheckout = new Razorpay(options);
+
+        razorpayCheckout.on("payment.failed", function() {
+
+            showStatus(
+                "Test payment failed. You can close checkout.",
+                "#f87171"
+            );
+
+        });
+
+        razorpayCheckout.open();
+
+        showStatus("Complete your payment using test details.");
+
+    } catch (error) {
+
+        showStatus(error.message, "#f87171");
+
+        paymentInProgress = false;
+
+        button.disabled = false;
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>
